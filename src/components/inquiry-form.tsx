@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
-import { Building, CheckCircle2, HelpCircle, Mail, Phone, User } from "lucide-react";
+import { Building, CheckCircle2, Copy, HelpCircle, Mail, Phone, User } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 import { EMPTY_INQUIRY, INQUIRY_LIMITS, PROJECT_TYPES, inquiryLinks, inquiryMessage, validateInquiry, type InquiryData, type InquiryErrors, type InquiryField } from "@/lib/inquiry";
 
@@ -27,6 +27,8 @@ export function ProjectInquiryForm() {
   const [formData, setFormData] = useState<InquiryData>({ ...EMPTY_INQUIRY });
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [prepared, setPrepared] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
+  const [copying, setCopying] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const reviewRef = useRef<HTMLDivElement>(null);
   const formId = useId();
@@ -36,6 +38,7 @@ export function ProjectInquiryForm() {
   }, [prepared]);
 
   function update(field: InquiryField, value: string) {
+    setCopyStatus("");
     setFormData((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   }
@@ -73,6 +76,17 @@ export function ProjectInquiryForm() {
           <pre className="inquiry-message-preview">{inquiryMessage(formData)}</pre>
           <p className="success-meta">Your inquiry reaches us after you press Send in WhatsApp or your email app.</p>
           <div className="success-actions">
+            <button type="button" className="button button-outline" disabled={copying} onClick={async () => {
+              setCopying(true);
+              try {
+                await navigator.clipboard.writeText(inquiryMessage(formData));
+                setCopyStatus("Message copied. You can paste it into your preferred app.");
+              } catch {
+                setCopyStatus("Could not copy automatically. Select the message above to copy it, or use WhatsApp or email.");
+              } finally {
+                setCopying(false);
+              }
+            }}><Copy size={16} aria-hidden="true" />{copying ? "Copying…" : "Copy Message"}</button>
             <a href={links.whatsappUrl} target="_blank" rel="noreferrer" className="button button-whatsapp">Open WhatsApp to Send</a>
             <a href={links.emailUrl} className="button button-outline"><Mail size={16} aria-hidden="true" /> Send by Email</a>
             <button type="button" className="button button-outline" onClick={() => {
@@ -80,6 +94,7 @@ export function ProjectInquiryForm() {
               requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>("input")?.focus());
             }}>Edit Inquiry</button>
           </div>
+          <p className="success-meta" role="status" aria-live="polite">{copyStatus}</p>
         </div>
       ) : (
         <form className="inquiry-form" ref={formRef} noValidate onSubmit={(event) => {

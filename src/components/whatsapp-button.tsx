@@ -30,11 +30,14 @@ export function FloatingWhatsAppButton() {
       aria-label="Direct WhatsApp Contact"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsHovered(true)}
+      onBlur={() => setIsHovered(false)}
+      onKeyDown={(event) => { if (event.key === "Escape") setIsHovered(false); }}
     >
       {isHovered && (
         <div className="whatsapp-tooltip" role="tooltip">
           <strong>Chat with Patkar Infotech</strong>
-          <small>Typically responds within minutes</small>
+          <small>Tell us about your project</small>
         </div>
       )}
       <a
